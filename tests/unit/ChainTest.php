@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ChainTest extends TestCase {
 
-	private const KEY = 'test-key-0123456789abcdef0123456789abcdef';
+	private const KEY = 'TEST-ONLY-NOT-A-SECRET-TEST-ONLY-NOT-A-SECRET';
 
 	/**
 	 * @return list<array<string, mixed>>
@@ -77,7 +77,7 @@ final class ChainTest extends TestCase {
 
 	public function test_hmac_cannot_be_recomputed_without_the_key(): void {
 		$c        = new Chain( self::KEY );
-		$attacker = new Chain( 'a-different-key-of-sufficient-length-0000', 'hmac' );
+		$attacker = new Chain( 'ANOTHER-TEST-KEY-NOT-A-SECRET-ANOTHER-TEST', 'hmac' );
 		$rows     = $this->log( $attacker );
 		$this->assertFalse( $c->verify( $rows )['ok'] );
 	}

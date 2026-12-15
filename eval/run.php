@@ -20,7 +20,7 @@ require dirname( __DIR__ ) . '/src/Chain.php';
 
 use AuditLog\Chain;
 
-const KEY = 'evaluation-key-0123456789abcdef0123456789abcdef';
+const KEY = 'TEST-ONLY-NOT-A-SECRET-TEST-ONLY-NOT-A-SECRET';
 
 /**
  * Synthetic events.

@@ -1,0 +1,11 @@
+# Secret scanning configuration. The default rules apply everywhere; the two files below hold fixed,
+# deliberately fake HMAC keys that the unit tests and the offline evaluation need to be reproducible.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixed test-only keys (not secrets)"
+paths = [
+  '''tests/unit/ChainTest\.php''',
+  '''eval/run\.php''',
+]
