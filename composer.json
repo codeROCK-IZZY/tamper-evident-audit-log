@@ -1,0 +1,46 @@
+{
+	"name": "coderock-izzy/tamper-evident-audit-log",
+	"description": "Security audit log for WordPress with an HMAC hash chain that makes edits, deletions, insertions and reordering detectable.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.1"
+	},
+	"require-dev": {
+		"brain/monkey": "^2.6",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"php-stubs/wp-cli-stubs": "^2.11",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/extension-installer": "^1.4",
+		"phpstan/phpstan": "^2.1",
+		"phpunit/phpunit": "^10.5",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"autoload": {
+		"psr-4": {
+			"AuditLog\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"AuditLog\\Tests\\": "tests/unit/"
+		}
+	},
+	"scripts": {
+		"lint": "phpcs",
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"test": "phpunit",
+		"eval": "php eval/run.php --gate"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true,
+			"phpstan/extension-installer": true
+		},
+		"platform": {
+			"php": "8.1.0"
+		},
+		"sort-packages": true
+	}
+}

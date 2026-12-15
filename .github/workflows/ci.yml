@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Coding standards and static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: WordPress coding standards (WPCS 3, PHPCompatibility 8.1+)
+        run: vendor/bin/phpcs
+      - name: PHPStan level 8 with WordPress and WP-CLI stubs
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  unit:
+    name: Unit tests and tamper evaluation (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpunit
+      - run: php eval/run.php --gate
+
+  integration:
+    name: WordPress ${{ matrix.label }} end to end + concurrent writes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: "6.5 (oldest supported)"
+            image: wordpress:6.5-php8.3-apache
+          - label: "latest"
+            image: wordpress:php8.3-apache
+    env:
+      WP_IMAGE: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - run: bash tests/integration/run.sh
+      - run: php eval/run.php --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation-${{ strategy.job-index }}
+          path: eval/reports/
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest git /repo --no-banner

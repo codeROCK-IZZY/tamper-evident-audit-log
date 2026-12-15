@@ -1,0 +1,5 @@
+vendor/
+.phpunit.cache/
+.phpunit.result.cache
+eval/reports/*.json
+!eval/reports/concurrency.json
